@@ -362,6 +362,33 @@ form.quote .btn{width:100%;margin-top:4px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:block;text-align:center;padding:10px 8px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--muted)}
 .seg input:checked+span{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+[hidden]{display:none!important}
+.form-intro{font-size:.95rem;margin:0 0 16px}
+fieldset.indiv{border:0;padding:0;margin:0;min-width:0}
+fieldset.indiv legend{padding:0;font-weight:800;color:var(--ink);font-size:1rem;margin-bottom:10px}
+.opt{font-weight:500;color:var(--muted)}
+.lbl{font-weight:700;font-size:.88rem;color:var(--ink)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-soft);border:1.5px solid var(--line);border-radius:12px;padding:4px}
+.yn label{position:relative;cursor:pointer}
+.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.yn span{display:block;text-align:center;padding:9px 8px;border-radius:9px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.yn input:checked+span{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+.yn input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+.deduct{background:var(--orange-soft);border-radius:14px;padding:16px 18px;margin:0 0 16px;font-size:.92rem;color:var(--body)}
+.deduct h4{font-size:1rem;margin:0 0 6px}
+.deduct ul{margin:6px 0 10px;padding-left:20px;columns:2;column-gap:24px}
+.deduct li{break-inside:avoid;margin-bottom:3px}
+.deduct details{margin:4px 0 10px}
+.deduct summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.deduct .small{font-size:.85rem;margin:0 0 8px}
+.deduct a{color:var(--navy);font-weight:700}
+.tfn-note{font-size:.85rem;color:var(--muted);margin:0 0 12px}
+.form-err{display:none;background:#fdecec;color:#9b1c1c;border-radius:12px;padding:14px;font-weight:600;font-size:.95rem;margin-top:14px}
+.form-err a{color:inherit}
+.form-foot a{color:var(--navy);font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn[disabled]{opacity:.7;cursor:progress;transform:none}
+@media (max-width:640px){.deduct ul{columns:1}}
 .seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 
 /* footer */
@@ -1095,7 +1122,7 @@ h1,h2,h3,h4{overflow-wrap:break-word}
       <span class="eyebrow">Get started</span>
       <h2>Book an appointment or get a quote</h2>
       <p>Please complete the appointment form before your appointment so your details are correctly recorded in our secure database. It lets us give you a more efficient, personalised service on the day.</p>
-      <p>Just want a price first? Switch to "Get a quote". Individual returns get a fixed fee once we have seen your key tax information, SMSFs start with a fixed fee, and business and trust work is priced around the services you need.</p>
+      <p>Just want a price first? Switch to "Get a quote". Pick your occupation and you will see the deductions people in your line of work commonly claim, with a copy emailed to you. Individual returns get a fixed fee once we have seen your key tax information, SMSFs start with a fixed fee, and business and trust work is priced around the services you need.</p>
       <ul class="contact-list">
         <li><span class="c-ic"><svg><use href="#i-phone"/></svg></span><a href="tel:+61403974718">0403 974 718</a></li>
         <li><span class="c-ic"><svg><use href="#i-mail"/></svg></span><a href="mailto:info@insightax.com.au">info@insightax.com.au</a></li>
@@ -1110,15 +1137,23 @@ h1,h2,h3,h4{overflow-wrap:break-word}
         <button type="button" role="tab" id="tab-quote" aria-selected="false" aria-controls="pane-quote" tabindex="-1">Get a quote</button>
       </div>
       <div id="pane-book" role="tabpanel" aria-labelledby="tab-book">
-        <!-- Appointment form: Insight Tax Google Form, embedded -->
-        <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform?embedded=true" title="Insight Tax appointment form" loading="lazy">Loading the appointment form...</iframe>
-        <p class="form-foot">Form not showing? <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">Open the appointment form in a new tab</a>.</p>
+        <!-- Online booking: Microsoft Bookings, shown once SITE_CONFIG.bookingsUrl is set in the script at the bottom. Bookings write straight into the practice's Outlook calendar. -->
+        <div id="bookingsWrap" hidden>
+          <iframe class="gform bookings" id="bookingsFrame" title="Book a time with Insight Tax" loading="lazy"></iframe>
+          <p class="form-foot">Calendar not showing? <a id="bookingsLink" href="#contact" target="_blank" rel="noopener">Open the booking page in a new tab</a>. Once you have booked, please complete our <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">appointment form</a> before the day.</p>
+        </div>
+        <!-- Appointment form: Insight Tax Google Form, embedded. Used until Microsoft Bookings is connected. -->
+        <div id="gformWrap">
+          <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform?embedded=true" title="Insight Tax appointment form" loading="lazy">Loading the appointment form...</iframe>
+          <p class="form-foot">Form not showing? <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">Open the appointment form in a new tab</a>.</p>
+        </div>
       </div>
-      <!-- OWNER: the quote form opens the visitor's email app. For direct submissions, point action= at a form service (e.g. Formspree) and remove the script handler. -->
+      <!-- Quote form: sends through FormSubmit (SITE_CONFIG.formEndpoint in the script at the bottom) and emails the visitor the ATO's typical deductions for their occupation (assets/occupations.js). Never add a tax file number field. -->
       <form class="quote" id="quoteForm" role="tabpanel" aria-labelledby="tab-quote" hidden novalidate>
+        <p class="form-intro">Tell us a little about your situation. Individuals see the typical deductions for their occupation straight away, and Robert follows up with a fee estimate.</p>
         <div class="form-row">
         <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
       </div>
       <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
       <div class="field">
@@ -1146,10 +1181,42 @@ h1,h2,h3,h4{overflow-wrap:break-word}
           <option>Something else</option>
         </select>
       </div>
+      <fieldset class="indiv" id="indivFields">
+        <legend>About your tax return</legend>
+        <div class="field">
+          <label for="f-occ">Main occupation</label>
+          <select id="f-occ" name="occupation">
+            <option value="">Choose your occupation</option>
+            <option value="other">Other or not listed</option>
+          </select>
+        </div>
+        <div class="field" id="occOtherWrap" hidden><label for="f-occ-other">Your occupation</label><input id="f-occ-other" name="occupation_other" autocomplete="organization-title"></div>
+        <div class="deduct" id="deductPanel" hidden aria-live="polite"></div>
+        <div class="form-row">
+          <div class="field">
+            <span class="lbl" id="l-rental">Own a rental property?</span>
+            <div class="yn" role="radiogroup" aria-labelledby="l-rental">
+              <label><input type="radio" name="rental" value="Yes"><span>Yes</span></label>
+              <label><input type="radio" name="rental" value="No"><span>No</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-invest">Shares or other investments?</span>
+            <div class="yn" role="radiogroup" aria-labelledby="l-invest">
+              <label><input type="radio" name="investments" value="Yes"><span>Yes</span></label>
+              <label><input type="radio" name="investments" value="No"><span>No</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label for="f-dob">Date of birth <span class="opt">(optional)</span></label><input id="f-dob" name="dob" type="date" autocomplete="bday"></div>
+      </fieldset>
       <div class="field"><label for="f-msg">Anything we should know?</label><textarea id="f-msg" name="message" placeholder="Individuals: your income sources, e.g. salary, two rental properties, shares, overseas income. Businesses and trusts: the services you need."></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="_honey" tabindex="-1" autocomplete="off"></div>
+      <p class="tfn-note">Please don't include your tax file number. We collect it securely once you become a client.</p>
       <button class="btn btn-primary" type="submit" id="submitBtn">Get my quote <svg><use href="#i-arrow"/></svg></button>
-      <p class="form-foot">Your details stay private and are only used to respond to your request.</p>
-      <div class="form-ok" id="formOk" role="status">Thanks. Your email app should now be open with your request ready to send. Prefer to talk? Call 0403 974 718.</div>
+      <p class="form-foot">We use your details only to respond to your request. See our <a href="privacy.html">privacy statement</a>.</p>
+      <div class="form-ok" id="formOk" role="status"></div>
+      <div class="form-err" id="formErr" role="alert"></div>
       </form>
     </div>
   </div>
@@ -1182,6 +1249,7 @@ h1,h2,h3,h4{overflow-wrap:break-word}
           <li><a href="#team">About us</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">Appointment form</a></li>
+          <li><a href="privacy.html">Privacy statement</a></li>
         </ul>
       </div>
       <div>
@@ -1193,9 +1261,9 @@ h1,h2,h3,h4{overflow-wrap:break-word}
         </ul>
       </div>
     </div>
-    <!-- OWNER: link the privacy statement, and add the Professional Standards Scheme line only if it applies. -->
+    <!-- OWNER: add the Professional Standards Scheme line only if it applies. -->
     <div class="legal">
-      <span>&copy; <span id="yr">2026</span> Insightax Pty Ltd. ABN 53 109 191 611. Registered Tax Agent 75496000.</span>
+      <span>&copy; <span id="yr">2026</span> Insightax Pty Ltd. ABN 53 109 191 611. Registered Tax Agent 75496000. <a href="privacy.html">Privacy statement</a></span>
       <span>General information only. Not advice for your specific circumstances. Illustrations by <a href="https://undraw.co" target="_blank" rel="noopener">unDraw</a>.</span>
     </div>
   </div>
@@ -1206,7 +1274,15 @@ h1,h2,h3,h4{overflow-wrap:break-word}
   <a class="btn btn-primary" href="#contact">Get a quote</a>
 </div>
 
+<script src="assets/occupations.js"></script>
 <script>
+var SITE_CONFIG={
+  // OWNER: quote form delivery. The first submission makes FormSubmit email an activation link to this address. Click it once.
+  // After that, you can swap the address for the random string FormSubmit gives you, so the address is not visible in the page.
+  formEndpoint:'https://formsubmit.co/ajax/info@insightax.com.au',
+  // OWNER: paste the Microsoft Bookings page link here (Bookings, Booking page, copy the link). Leave blank to keep the Google Form.
+  bookingsUrl:''
+};
 (function(){
   var header=document.querySelector('header.site');
   var onScroll=function(){header.classList.toggle('scrolled',window.scrollY>8)};
@@ -1226,6 +1302,7 @@ h1,h2,h3,h4{overflow-wrap:break-word}
   function choose(v){
     if(!v)return;
     for(var i=0;i<select.options.length;i++){if(select.options[i].text===v){select.selectedIndex=i;break}}
+    syncService();
   }
   var chips=document.querySelectorAll('.chip');
   chips.forEach(function(c){
@@ -1239,16 +1316,85 @@ h1,h2,h3,h4{overflow-wrap:break-word}
     a.addEventListener('click',function(){choose(a.dataset.service)});
   });
 
+  // Quote form: occupation lookup, then FormSubmit delivery with an auto-reply to the visitor.
   var form=document.getElementById('quoteForm');
+  var $=function(id){return document.getElementById(id)};
+  var OCC=window.INSIGHT_OCCUPATIONS||[];
+  var occSel=$('f-occ'),occOtherWrap=$('occOtherWrap'),panel=$('deductPanel'),indiv=$('indivFields');
+  var okBox=$('formOk'),errBox=$('formErr'),btn=$('submitBtn');
+  var INDIV=['Individual tax return','Expat or foreign income'];
+  OCC.forEach(function(o,i){var op=document.createElement('option');op.value=String(i);op.textContent=o.name;occSel.insertBefore(op,occSel.lastElementChild)});
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function li(a){return a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
+  function bullets(a){return a.map(function(x){return '- '+x}).join('\n')}
+  function currentOcc(){var v=occSel.value;return v!==''&&v!=='other'?OCC[+v]:null}
+  function syncService(){indiv.hidden=INDIV.indexOf(select.value)<0}
+  function renderPanel(){
+    var o=currentOcc();
+    occOtherWrap.hidden=occSel.value!=='other';
+    if(!o){panel.hidden=true;panel.innerHTML='';return}
+    panel.innerHTML='<h4>'+esc(o.name)+': typical deductions</h4>'+
+      '<p class="small">From the ATO guide for your occupation. You can generally claim these if you meet the conditions:</p>'+
+      '<ul>'+li(o.can)+'</ul>'+
+      (o.limited.length?'<details><summary>Usually not deductible, or only in limited cases ('+o.limited.length+')</summary><ul>'+li(o.limited)+'</ul></details>':'')+
+      '<p class="small"><strong>The ATO\u2019s 3 golden rules:</strong> you spent the money and weren\u2019t reimbursed, it directly relates to earning your income, and you have a record to prove it. <a href="'+esc(o.url)+'" target="_blank" rel="noopener">Read the full ATO guide</a>.</p>'+
+      '<p class="small">General information only, not advice for your circumstances. A copy is emailed to you when you send this form.</p>';
+    panel.hidden=false;
+  }
+  select.addEventListener('change',syncService);
+  occSel.addEventListener('change',renderPanel);
+  syncService();
+
+  function radio(n){var r=form.querySelector('input[name="'+n+'"]:checked');return r?r.value:'Not answered'}
+  function invalid(el,msg){el.focus();el.setCustomValidity(msg);el.reportValidity();el.setCustomValidity('')}
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    var name=form.name.value.trim(),email=form.email.value.trim();
-    if(!name){form.name.focus();form.name.setCustomValidity('Please enter your name');form.name.reportValidity();form.name.setCustomValidity('');return}
-    if(!email||!/^\S+@\S+\.\S+$/.test(email)){form.email.focus();form.email.setCustomValidity('Please enter a valid email');form.email.reportValidity();form.email.setCustomValidity('');return}
-    var body='Name: '+name+'\nEmail: '+email+'\nPhone: '+form.phone.value.trim()+'\nService: '+select.value+'\n\n'+form.message.value.trim();
-    window.location.href='mailto:info@insightax.com.au?subject='+encodeURIComponent('Quote request: '+select.value)+'&body='+encodeURIComponent(body);
-    document.getElementById('formOk').style.display='block';
+    okBox.style.display='none';errBox.style.display='none';
+    var name=$('f-name').value.trim(),email=$('f-email').value.trim(),phone=$('f-phone').value.trim();
+    if(!name)return invalid($('f-name'),'Please enter your name');
+    if(!email||!/^\S+@\S+\.\S+$/.test(email))return invalid($('f-email'),'Please enter a valid email');
+    if($('f-hp').value)return;
+    var isIndiv=!indiv.hidden,o=isIndiv?currentOcc():null,first=name.split(/\s+/)[0];
+    var occName=!isIndiv?'':o?o.name:occSel.value==='other'?($('f-occ-other').value.trim()||'Other, not listed'):'Not given';
+    var reply='Hi '+first+',\n\nThanks for contacting Insight Tax. We have received your request and Robert will be in touch with '+(isIndiv?'a fee estimate':'next steps')+'.\n\n';
+    if(o){
+      reply+=o.name+': typical deductions, from the ATO guide for your occupation. You can generally claim these if you meet the conditions:\n'+bullets(o.can)+
+        '\n\nUsually not deductible, or only in limited cases:\n'+bullets(o.limited)+
+        '\n\nTo claim a work-related deduction, the ATO\'s three golden rules are:\n1. You spent the money yourself and were not reimbursed.\n2. The expense directly relates to earning your income.\n3. You have a record to prove it, usually a receipt.\n\nFull ATO guide: '+o.url+
+        '\n\nThis is general information only, not advice for your circumstances. We will confirm what applies to you when we prepare your return.\n\n';
+    }
+    reply+='Please do not reply with your tax file number. We collect it securely once you become a client.\n\nInsight Tax\n0403 974 718 | info@insightax.com.au\nhttps://insightax.com.au';
+    var data={name:name,email:email,phone:phone||'Not given',service:select.value};
+    if(isIndiv){data.occupation=occName;data.rental_property=radio('rental');data.shares_or_investments=radio('investments');data.date_of_birth=$('f-dob').value||'Not given'}
+    data.message=$('f-msg').value.trim()||'(none)';
+    data.next_step=isIndiv?'Send a fee estimate':'Reply with next steps';
+    data._subject=(isIndiv?'Fee estimate request: '+occName:'Enquiry: '+select.value)+' ('+name+')';
+    data._template='table';
+    data._autoresponse=reply;
+    var plain=Object.keys(data).filter(function(k){return k.charAt(0)!=='_'}).map(function(k){return k.replace(/_/g,' ')+': '+data[k]}).join('\n');
+    btn.disabled=true;btn.setAttribute('aria-busy','true');
+    fetch(SITE_CONFIG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'Send failed');return j})})
+      .then(function(){
+        okBox.textContent='Thanks, '+first+'. Your request is with Robert'+(o?', and a copy of the typical deductions is on its way to '+email:'')+'. Prefer to talk? Call 0403 974 718.';
+        okBox.style.display='block';
+        form.reset();syncService();renderPanel();
+      })
+      .catch(function(){
+        var href='mailto:info@insightax.com.au?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(plain);
+        errBox.innerHTML='Sorry, your request did not send. <a href="'+esc(href)+'">Email it to us instead</a> or call 0403 974 718.';
+        errBox.style.display='block';
+      })
+      .then(function(){btn.disabled=false;btn.removeAttribute('aria-busy')});
   });
+
+  // Booking: switch the Book tab to Microsoft Bookings once a link is configured.
+  if(SITE_CONFIG.bookingsUrl){
+    $('bookingsFrame').src=SITE_CONFIG.bookingsUrl;
+    $('bookingsLink').href=SITE_CONFIG.bookingsUrl;
+    $('bookingsWrap').hidden=false;
+    $('gformWrap').hidden=true;
+  }
 
   var tabs={book:document.getElementById('tab-book'),quote:document.getElementById('tab-quote')};
   var panes={book:document.getElementById('pane-book'),quote:form};
