@@ -394,6 +394,30 @@ fieldset#apptFields{border-top:1px solid var(--line);padding-top:18px;margin-top
 .book-step h3{font-size:1.2rem;margin-bottom:6px}
 .book-step h3:focus{outline:none}
 .form-foot.intake{margin-top:16px;padding:0 12px 6px}
+dialog.done{border:0;border-radius:22px;padding:0;width:calc(100% - 32px);max-width:640px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);box-shadow:0 40px 80px -30px rgba(15,42,74,.6);color:var(--body);overflow:hidden}
+dialog.done::backdrop{background:rgba(15,42,74,.6)}
+.done-inner{position:relative;padding:28px 28px 24px;overflow:auto;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.done-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:var(--bg-soft);color:var(--ink);font:inherit;font-size:1.6rem;line-height:1;cursor:pointer}
+.done-close:hover{background:var(--line)}
+.done-head{display:flex;gap:14px;align-items:flex-start;margin:0 40px 6px 0}
+.done-tick{flex:none;width:46px;height:46px;border-radius:50%;background:#e3f6ec;color:var(--green);display:grid;place-items:center}
+.done-tick svg{width:24px;height:24px}
+.done h2{font-size:1.4rem;margin:2px 0 4px}
+.done-sub{margin:0;font-size:.98rem}
+.done h3{font-size:1.05rem;margin:22px 0 8px}
+.done .deduct{margin:0}
+.done-lead{font-size:.92rem;margin:0 0 8px}
+.est{list-style:none;padding:0;margin:0;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.est li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 14px;border-top:1px solid var(--line);font-size:.93rem}
+.est li:first-child{border-top:0}
+.est b{color:var(--ink);font-weight:700}
+.est span{text-align:right}
+.est li.secure span{color:var(--green);font-weight:600}
+.done-mail{font-size:.88rem;color:var(--muted);margin:18px 0 0}
+.done-mail b{color:var(--ink)}
+.done-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.done-actions .btn{flex:1 1 200px}
+@media (max-width:640px){.done-inner{padding:22px 18px 18px}.done h2{font-size:1.2rem}.est li{flex-direction:column;gap:2px}.est span{text-align:left}}
 @media (max-width:640px){.deduct ul{columns:1}}
 .seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 
@@ -1297,6 +1321,15 @@ h1,h2,h3,h4{overflow-wrap:break-word}
   </div>
 </footer>
 
+<!-- Success pop-up: shown after the webform sends. Mirrors the client's email: typical deductions and what the fee estimate is based on. -->
+<dialog class="done" id="doneDialog" aria-labelledby="doneTitle">
+  <div class="done-inner">
+    <button type="button" class="done-close" id="doneClose" aria-label="Close">&times;</button>
+    <div id="doneBody"></div>
+    <div class="done-actions" id="doneActions"></div>
+  </div>
+</dialog>
+
 <div class="mobile-cta">
   <a class="btn btn-ghost" href="tel:+61403974718"><svg><use href="#i-phone"/></svg>Call</a>
   <a class="btn btn-primary" href="#contact">Get a quote</a>
@@ -1375,13 +1408,51 @@ var SITE_CONFIG={
     var o=currentOcc();
     occOtherWrap.hidden=occSel.value!=='other';
     if(!o){panel.hidden=true;panel.innerHTML='';return}
-    panel.innerHTML='<h4>'+esc(o.name)+': typical deductions</h4>'+
+    panel.innerHTML=deductHTML(o,true);
+    panel.hidden=false;
+  }
+  function deductHTML(o,head){
+    return (head?'<h4>'+esc(o.name)+': typical deductions</h4>':'')+
       '<p class="small">From the ATO guide for your occupation. You can generally claim these if you meet the conditions:</p>'+
       '<ul>'+li(o.can)+'</ul>'+
       (o.limited.length?'<details><summary>Usually not deductible, or only in limited cases ('+o.limited.length+')</summary><ul>'+li(o.limited)+'</ul></details>':'')+
       '<p class="small"><strong>The ATO\u2019s 3 golden rules:</strong> you spent the money and weren\u2019t reimbursed, it directly relates to earning your income, and you have a record to prove it. <a href="'+esc(o.url)+'" target="_blank" rel="noopener">Read the full ATO guide</a>.</p>'+
-      '<p class="small">General information only, not advice for your circumstances. A copy is emailed to you when you send this form.</p>';
-    panel.hidden=false;
+      '<p class="small">General information only, not advice for your circumstances.'+(head?' A copy is emailed to you when you send this form.':'')+'</p>';
+  }
+
+  // Success pop-up: mirrors the client's email (typical deductions, then what the fee estimate is based on).
+  var dlg=$('doneDialog'),afterClose=null;
+  function closeDone(){if(dlg.open)dlg.close()}
+  $('doneClose').addEventListener('click',closeDone);
+  dlg.addEventListener('click',function(e){if(e.target===dlg)closeDone()});
+  dlg.addEventListener('close',function(){var f=afterClose;afterClose=null;if(f)f()});
+  function showDone(s){
+    if(typeof dlg.showModal!=='function')return false;
+    var row=function(k,v,cls){return '<li'+(cls?' class="'+cls+'"':'')+'><b>'+esc(k)+'</b><span>'+esc(v)+'</span></li>'};
+    var html='<div class="done-head"><span class="done-tick"><svg><use href="#i-check"/></svg></span><div>'+
+      '<h2 id="doneTitle">'+esc(s.title)+'</h2><p class="done-sub">'+esc(s.sub)+'</p></div></div>';
+    if(s.occ)html+='<h3>Typical deductions for '+esc(s.occ.name)+'</h3><div class="deduct">'+deductHTML(s.occ,false)+'</div>';
+    if(s.indiv){
+      html+='<h3>Your fee estimate</h3><p class="done-lead">Robert prepares your estimate from the details below and emails it to you.</p><ul class="est">'+
+        row('Main occupation',s.occName)+
+        row('Date of birth',s.dob||'Not given, we will ask at your appointment')+
+        row('Rental property',s.rental)+
+        row('Shares or investments',s.invest)+
+        row('Tax file number','Collected securely at your appointment, never by web form or email','secure')+'</ul>';
+    }
+    html+='<p class="done-mail">We have emailed a copy to <b>'+esc(s.email)+'</b>. If it has not arrived in a few minutes, check your junk folder.</p>';
+    $('doneBody').innerHTML=html;
+    var acts=$('doneActions');acts.innerHTML='';
+    s.actions.forEach(function(a){
+      var el=document.createElement(a.href?'a':'button');
+      el.className='btn '+(a.primary?'btn-primary':'btn-ghost');el.textContent=a.label;
+      if(a.href){el.href=a.href;el.target='_blank';el.rel='noopener'}else{el.type='button'}
+      el.addEventListener('click',function(){afterClose=a.then||s.onClose||null;closeDone()});
+      acts.appendChild(el);
+    });
+    afterClose=s.onClose||null;
+    dlg.showModal();dlg.querySelector('.done-inner').scrollTop=0;$('doneClose').focus();
+    return true;
   }
   select.addEventListener('change',syncService);
   occSel.addEventListener('change',renderPanel);
@@ -1445,8 +1516,20 @@ var SITE_CONFIG={
           booking?'Thanks, '+first+'. Now choose your time below.'+copy:
           'Thanks, '+first+'. Your request is with Robert.'+copy+' Prefer to talk? Call 0403 974 718.';
         okBox.style.display='block';
+        var goBook=function(){$('bookingsStep').hidden=false;$('bookingsTitle').focus();$('bookingsStep').scrollIntoView({behavior:'smooth',block:'start'})};
+        var done={email:email,occ:o,indiv:isIndiv,occName:occName,
+          dob:isIndiv&&$('f-dob').value?niceDate($('f-dob').value):'',
+          rental:isIndiv?data.rental_property:'',invest:isIndiv?data.shares_or_investments:'',
+          title:booking?'Thanks, '+first+'. Your appointment request is in.':'Thanks, '+first+'. Your request is in.',
+          sub:asking?meet.replace(', Brisbane',' (Brisbane)')+' on '+when+'. Robert will confirm the time with you by email or phone.':
+            booking?'One more step: choose your time in Robert\u2019s calendar.':
+            isIndiv?'Robert will be in touch with your fee estimate.':'Robert will be in touch with next steps. Prefer to talk? Call 0403 974 718.',
+          actions:asking?[{label:'Complete the appointment form',href:GFORM,primary:true},{label:'Done'}]:
+            booking?[{label:'Choose your time',primary:true}]:[{label:'Done',primary:true}],
+          onClose:booking&&LIVE?goBook:null};
         form.reset();syncService();renderPanel();
-        if(booking&&LIVE){$('bookingsStep').hidden=false;$('bookingsTitle').focus();$('bookingsStep').scrollIntoView({behavior:'smooth',block:'start'})}
+        var shown=showDone(done);
+        if(booking&&LIVE&&!shown)goBook();
       })
       .catch(function(){
         var href='mailto:info@insightax.com.au?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(plain);
