@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Add https://insightax.com.au/privacy.html here once the privacy statement is approved and its noindex line is removed. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://insightax.com.au/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://insightax.com.au/llms.txt</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+</urlset>

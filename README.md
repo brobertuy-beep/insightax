@@ -6,6 +6,7 @@ Single-page site for Insight Tax (insightax.com.au), Robert Avey, CPA and Regist
 - `index.html`: the full page (inline CSS and JS). Form delivery and booking settings sit in `SITE_CONFIG` at the top of the script near the end of the file.
 - `privacy.html`: the privacy statement (currently a draft, marked `noindex`, for the practice to review)
 - `assets/occupations.js`: the 40 ATO occupation and industry guides, each with its link and the expense topics the ATO says you can generally claim, and those that are usually not deductible. Read from ato.gov.au on 25 Dec 2026. Re-check each June before tax time.
+- `robots.txt`, `sitemap.xml`, `llms.txt`: search and AI-assistant discovery. `llms.txt` is a plain-English summary of the practice for ChatGPT, Claude, Perplexity and similar tools; keep its facts (services, pricing policy, contact details) in step with the page. Add `privacy.html` to the sitemap once it is approved.
 - `assets/brand/insightax-logo.png`, `assets/brand/insightax-logo-light.png`: the practice's logo (light version has white lettering for the footer)
 - `assets/brand/tpb-registered.png`, `cpa-australia.png`, `xero-certified-advisor.png`: credential badges supplied by the practice
 - `assets/brand/tax-technology.webp`: photo used in the in-house software section
@@ -33,6 +34,11 @@ Private project files (quote, agreement, correspondence) live in `_client/`, whi
   - **Get a quote tab:** the same form without the appointment section, subject "Fee estimate request: <occupation> (<name>)" or "Enquiry: <service> (<name>)".
 - **Self-service booking with Microsoft Bookings.** Set `SITE_CONFIG.bookingsUrl` and the Book tab changes: the date and time fields disappear, and after sending the details the visitor picks a live slot in the Bookings calendar shown underneath. Bookings writes straight into the practice's Outlook calendar and sends its own confirmation. If the practice uses a personal Outlook.com account rather than Microsoft 365, set `SITE_CONFIG.outlookHost` to `outlook.live.com` for the add-to-Outlook links.
 - **Privacy statement page**, linked from the footer and the quote form.
+
+## Search and AI visibility
+- No Google Fonts or other font services: the site uses each device's built-in system font, so no visitor data goes to Google for fonts and there is one less download.
+- Structured data (schema.org) in the page head describes the practice (AccountingService), Robert's credentials (CPA, Registered Tax Agent 75496000, Xero), the services and the FAQ. The FAQ entries copy the visible FAQ, so update both together. Do not add review markup until the testimonials are real.
+- After the domain moves: add insightax.com.au to Google Search Console and Bing Webmaster Tools, submit `sitemap.xml`, and claim or update the Google Business Profile with the same name, phone and website.
 
 ## Switch on before going live
 1. **Quote form delivery (FormSubmit, free).** Send one test enquiry from the live site. FormSubmit emails an activation link to info@insightax.com.au; click it. After that, enquiries arrive in that inbox and the visitor's automatic reply goes out. Optional: replace the address in `SITE_CONFIG.formEndpoint` with the random string FormSubmit provides, so the address is not visible in the page source.
