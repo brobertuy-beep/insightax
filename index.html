@@ -388,6 +388,12 @@ fieldset.indiv legend{padding:0;font-weight:800;color:var(--ink);font-size:1rem;
 .form-foot a{color:var(--navy);font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .btn[disabled]{opacity:.7;cursor:progress;transform:none}
+.yn3{grid-template-columns:1fr 1fr 1fr}
+fieldset#apptFields{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.book-step{border-top:1px solid var(--line);margin-top:20px;padding:20px 12px 0}
+.book-step h3{font-size:1.2rem;margin-bottom:6px}
+.book-step h3:focus{outline:none}
+.form-foot.intake{margin-top:16px;padding:0 12px 6px}
 @media (max-width:640px){.deduct ul{columns:1}}
 .seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 
@@ -655,7 +661,7 @@ h1,h2,h3,h4{overflow-wrap:break-word}
             <li><svg><use href="#i-check"/></svg>Foreign income and residency</li>
             <li><svg><use href="#i-check"/></svg>Private health and Medicare</li>
           </ul>
-          <a href="#contact" class="btn btn-primary" data-service="Individual tax return">Book my tax return <svg><use href="#i-arrow"/></svg></a>
+          <a href="#contact" class="btn btn-primary" data-service="Individual tax return" data-tab="book">Book my tax return <svg><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </div>
@@ -1121,8 +1127,8 @@ h1,h2,h3,h4{overflow-wrap:break-word}
     <div class="reveal">
       <span class="eyebrow">Get started</span>
       <h2>Book an appointment or get a quote</h2>
-      <p>Please complete the appointment form before your appointment so your details are correctly recorded in our secure database. It lets us give you a more efficient, personalised service on the day.</p>
-      <p>Just want a price first? Switch to "Get a quote". Pick your occupation and you will see the deductions people in your line of work commonly claim, with a copy emailed to you. Individual returns get a fixed fee once we have seen your key tax information, SMSFs start with a fixed fee, and business and trust work is priced around the services you need.</p>
+      <p>Book online in a couple of minutes. Tell us your main occupation and you will see the deductions people in your line of work commonly claim, with a copy emailed to you. Robert then confirms your appointment and sends a fee estimate.</p>
+      <p>Just want a price first? Switch to "Get a quote". Individual returns get a fixed fee once we have seen your key tax information, SMSFs start with a fixed fee, and business and trust work is priced around the services you need.</p>
       <ul class="contact-list">
         <li><span class="c-ic"><svg><use href="#i-phone"/></svg></span><a href="tel:+61403974718">0403 974 718</a></li>
         <li><span class="c-ic"><svg><use href="#i-mail"/></svg></span><a href="mailto:info@insightax.com.au">info@insightax.com.au</a></li>
@@ -1133,24 +1139,13 @@ h1,h2,h3,h4{overflow-wrap:break-word}
     </div>
     <div class="panel reveal">
       <div class="seg" role="tablist" aria-label="Request type">
-        <button type="button" role="tab" id="tab-book" aria-selected="true" aria-controls="pane-book">Book an appointment</button>
-        <button type="button" role="tab" id="tab-quote" aria-selected="false" aria-controls="pane-quote" tabindex="-1">Get a quote</button>
+        <button type="button" role="tab" id="tab-book" aria-selected="true" aria-controls="quoteForm">Book an appointment</button>
+        <button type="button" role="tab" id="tab-quote" aria-selected="false" aria-controls="quoteForm" tabindex="-1">Get a quote</button>
       </div>
-      <div id="pane-book" role="tabpanel" aria-labelledby="tab-book">
-        <!-- Online booking: Microsoft Bookings, shown once SITE_CONFIG.bookingsUrl is set in the script at the bottom. Bookings write straight into the practice's Outlook calendar. -->
-        <div id="bookingsWrap" hidden>
-          <iframe class="gform bookings" id="bookingsFrame" title="Book a time with Insight Tax" loading="lazy"></iframe>
-          <p class="form-foot">Calendar not showing? <a id="bookingsLink" href="#contact" target="_blank" rel="noopener">Open the booking page in a new tab</a>. Once you have booked, please complete our <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">appointment form</a> before the day.</p>
-        </div>
-        <!-- Appointment form: Insight Tax Google Form, embedded. Used until Microsoft Bookings is connected. -->
-        <div id="gformWrap">
-          <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform?embedded=true" title="Insight Tax appointment form" loading="lazy">Loading the appointment form...</iframe>
-          <p class="form-foot">Form not showing? <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">Open the appointment form in a new tab</a>.</p>
-        </div>
-      </div>
-      <!-- Quote form: sends through FormSubmit (SITE_CONFIG.formEndpoint in the script at the bottom) and emails the visitor the ATO's typical deductions for their occupation (assets/occupations.js). Never add a tax file number field. -->
-      <form class="quote" id="quoteForm" role="tabpanel" aria-labelledby="tab-quote" hidden novalidate>
-        <p class="form-intro">Tell us a little about your situation. Individuals see the typical deductions for their occupation straight away, and Robert follows up with a fee estimate.</p>
+      <!-- One webform serves both tabs (data-mode="book" or "quote"). It sends through FormSubmit (SITE_CONFIG.formEndpoint in the script at the bottom)
+           and emails the visitor the ATO's typical deductions for their occupation (assets/occupations.js). Never add a tax file number field. -->
+      <form class="quote" id="quoteForm" role="tabpanel" aria-labelledby="tab-book" data-mode="book" novalidate>
+        <p class="form-intro" id="formIntro">Tell us about your tax return and when you would like to meet. You will see the typical deductions for your occupation straight away, and Robert confirms your appointment and sends a fee estimate.</p>
         <div class="form-row">
         <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -1210,14 +1205,47 @@ h1,h2,h3,h4{overflow-wrap:break-word}
         </div>
         <div class="field"><label for="f-dob">Date of birth <span class="opt">(optional)</span></label><input id="f-dob" name="dob" type="date" autocomplete="bday"></div>
       </fieldset>
+      <fieldset class="indiv" id="apptFields">
+        <legend>Your appointment</legend>
+        <div class="field">
+          <span class="lbl" id="l-meet">How would you like to meet?</span>
+          <div class="yn yn3" role="radiogroup" aria-labelledby="l-meet">
+            <label><input type="radio" name="meet" value="In person, Brisbane" checked><span>In person</span></label>
+            <label><input type="radio" name="meet" value="Video call"><span>Video call</span></label>
+            <label><input type="radio" name="meet" value="Phone"><span>Phone</span></label>
+          </div>
+        </div>
+        <div class="form-row" id="slotFields">
+          <div class="field"><label for="f-date">Preferred date</label><input id="f-date" name="pref_date" type="date"></div>
+          <div class="field">
+            <label for="f-time">Preferred time</label>
+            <select id="f-time" name="pref_time">
+              <option value="">Choose a time</option>
+              <option value="08:00">8:00 am</option><option value="09:00">9:00 am</option><option value="10:00">10:00 am</option>
+              <option value="11:00">11:00 am</option><option value="12:00">12:00 pm</option><option value="13:00">1:00 pm</option>
+              <option value="14:00">2:00 pm</option><option value="15:00">3:00 pm</option><option value="16:00">4:00 pm</option>
+              <option value="17:00">5:00 pm</option><option value="18:00">6:00 pm</option><option value="19:00">7:00 pm</option>
+            </select>
+          </div>
+        </div>
+        <p class="tfn-note" id="slotNote">Weekends and after hours are available. Robert confirms your time by email or phone.</p>
+      </fieldset>
       <div class="field"><label for="f-msg">Anything we should know?</label><textarea id="f-msg" name="message" placeholder="Individuals: your income sources, e.g. salary, two rental properties, shares, overseas income. Businesses and trusts: the services you need."></textarea></div>
       <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="_honey" tabindex="-1" autocomplete="off"></div>
-      <p class="tfn-note">Please don't include your tax file number. We collect it securely once you become a client.</p>
-      <button class="btn btn-primary" type="submit" id="submitBtn">Get my quote <svg><use href="#i-arrow"/></svg></button>
+      <p class="tfn-note">Please don't include your tax file number. We collect it securely at your appointment.</p>
+      <button class="btn btn-primary" type="submit" id="submitBtn"><span id="submitLabel">Request my appointment</span> <svg><use href="#i-arrow"/></svg></button>
       <p class="form-foot">We use your details only to respond to your request. See our <a href="privacy.html">privacy statement</a>.</p>
       <div class="form-ok" id="formOk" role="status"></div>
       <div class="form-err" id="formErr" role="alert"></div>
       </form>
+      <!-- Live booking: Microsoft Bookings, shown after the form is sent once SITE_CONFIG.bookingsUrl is set. Bookings write straight into the practice's Outlook calendar. -->
+      <div class="book-step" id="bookingsStep" hidden>
+        <h3 id="bookingsTitle" tabindex="-1">Step 2: choose your time</h3>
+        <p class="form-intro">Pick a time below. It goes straight into Robert's calendar, and you will get a confirmation email.</p>
+        <iframe class="gform bookings" id="bookingsFrame" title="Book a time with Insight Tax"></iframe>
+        <p class="form-foot">Calendar not showing? <a id="bookingsLink" href="#contact" target="_blank" rel="noopener">Open the booking page in a new tab</a>.</p>
+      </div>
+      <p class="form-foot intake">Already booked? Please complete our <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform" target="_blank" rel="noopener">appointment form</a> before your appointment.</p>
     </div>
   </div>
 </section>
@@ -1281,7 +1309,9 @@ var SITE_CONFIG={
   // After that, you can swap the address for the random string FormSubmit gives you, so the address is not visible in the page.
   formEndpoint:'https://formsubmit.co/ajax/info@insightax.com.au',
   // OWNER: paste the Microsoft Bookings page link here (Bookings, Booking page, copy the link). Leave blank to keep the Google Form.
-  bookingsUrl:''
+  bookingsUrl:'',
+  // Calendar host for the 'Add to Outlook' link in appointment request emails. Use 'outlook.live.com' if the practice uses a personal Outlook.com account.
+  outlookHost:'outlook.office.com'
 };
 (function(){
   var header=document.querySelector('header.site');
@@ -1316,18 +1346,30 @@ var SITE_CONFIG={
     a.addEventListener('click',function(){choose(a.dataset.service)});
   });
 
-  // Quote form: occupation lookup, then FormSubmit delivery with an auto-reply to the visitor.
+  // Webform for both tabs: occupation lookup, appointment request, FormSubmit delivery with an auto-reply to the visitor.
   var form=document.getElementById('quoteForm');
   var $=function(id){return document.getElementById(id)};
   var OCC=window.INSIGHT_OCCUPATIONS||[];
-  var occSel=$('f-occ'),occOtherWrap=$('occOtherWrap'),panel=$('deductPanel'),indiv=$('indivFields');
-  var okBox=$('formOk'),errBox=$('formErr'),btn=$('submitBtn');
+  var GFORM='https://docs.google.com/forms/d/e/1FAIpQLSe2C-doF60NlEf3s1jZiqP95f9Grcc0jQEr7lWSJMmHqW3D2w/viewform';
+  var occSel=$('f-occ'),occOtherWrap=$('occOtherWrap'),panel=$('deductPanel'),indiv=$('indivFields'),appt=$('apptFields');
+  var okBox=$('formOk'),errBox=$('formErr'),btn=$('submitBtn'),dateIn=$('f-date'),timeSel=$('f-time');
   var INDIV=['Individual tax return','Expat or foreign income'];
+  var LIVE=!!SITE_CONFIG.bookingsUrl;
+  var TEXT={
+    book:{intro:'Tell us about your tax return and when you would like to meet. You will see the typical deductions for your occupation straight away, and Robert confirms your appointment and sends a fee estimate.',
+          introLive:'Tell us about your tax return, then choose a time in the next step. You will see the typical deductions for your occupation straight away, and Robert sends a fee estimate.',
+          btn:'Request my appointment',btnLive:'Continue to choose a time'},
+    quote:{intro:'Tell us a little about your situation. Individuals see the typical deductions for their occupation straight away, and Robert follows up with a fee estimate.',btn:'Get my quote'}
+  };
   OCC.forEach(function(o,i){var op=document.createElement('option');op.value=String(i);op.textContent=o.name;occSel.insertBefore(op,occSel.lastElementChild)});
+  function pad(n){return (n<10?'0':'')+n}
+  var now=new Date();dateIn.min=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  if(LIVE){$('slotFields').hidden=true;$('slotNote').textContent='You choose your time in the next step. Weekends and after hours are available.'}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function li(a){return a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
   function bullets(a){return a.map(function(x){return '- '+x}).join('\n')}
   function currentOcc(){var v=occSel.value;return v!==''&&v!=='other'?OCC[+v]:null}
+  function mode(){return form.dataset.mode}
   function syncService(){indiv.hidden=INDIV.indexOf(select.value)<0}
   function renderPanel(){
     var o=currentOcc();
@@ -1347,70 +1389,97 @@ var SITE_CONFIG={
 
   function radio(n){var r=form.querySelector('input[name="'+n+'"]:checked');return r?r.value:'Not answered'}
   function invalid(el,msg){el.focus();el.setCustomValidity(msg);el.reportValidity();el.setCustomValidity('')}
+  function niceDate(v){var p=v.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+  function niceTime(v){return timeSel.options[timeSel.selectedIndex].text}
+  function outlookLink(subject,date,time,location,body){
+    var h=+time.slice(0,2),end=pad(h+1)+time.slice(2);
+    return 'https://'+(SITE_CONFIG.outlookHost||'outlook.office.com')+'/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent'+
+      '&subject='+encodeURIComponent(subject)+'&startdt='+date+'T'+time+':00&enddt='+date+'T'+end+':00'+
+      '&location='+encodeURIComponent(location)+'&body='+encodeURIComponent(body);
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     okBox.style.display='none';errBox.style.display='none';
+    var m=mode(),booking=m==='book',asking=booking&&!LIVE;
     var name=$('f-name').value.trim(),email=$('f-email').value.trim(),phone=$('f-phone').value.trim();
     if(!name)return invalid($('f-name'),'Please enter your name');
     if(!email||!/^\S+@\S+\.\S+$/.test(email))return invalid($('f-email'),'Please enter a valid email');
+    if(asking&&!dateIn.value)return invalid(dateIn,'Please choose a preferred date');
+    if(asking&&dateIn.value<dateIn.min)return invalid(dateIn,'Please choose a date from today onwards');
+    if(asking&&!timeSel.value)return invalid(timeSel,'Please choose a preferred time');
     if($('f-hp').value)return;
     var isIndiv=!indiv.hidden,o=isIndiv?currentOcc():null,first=name.split(/\s+/)[0];
     var occName=!isIndiv?'':o?o.name:occSel.value==='other'?($('f-occ-other').value.trim()||'Other, not listed'):'Not given';
-    var reply='Hi '+first+',\n\nThanks for contacting Insight Tax. We have received your request and Robert will be in touch with '+(isIndiv?'a fee estimate':'next steps')+'.\n\n';
+    var meet=radio('meet'),when=asking?niceDate(dateIn.value)+' at '+niceTime():'';
+    var reply='Hi '+first+',\n\n';
+    if(asking)reply+='Thanks for booking with Insight Tax. You have asked for a '+meet.toLowerCase().replace(', brisbane',' (Brisbane)')+' appointment on '+when+'. Robert will confirm the time with you by email or phone'+(isIndiv?', and send a fee estimate':'')+'.\n\n';
+    else if(booking)reply+='Thanks for booking with Insight Tax. If you have not chosen your time yet, please finish on our booking page: '+SITE_CONFIG.bookingsUrl+'\nYou will get a separate confirmation once your time is booked.\n\n';
+    else reply+='Thanks for contacting Insight Tax. We have received your request and Robert will be in touch with '+(isIndiv?'a fee estimate':'next steps')+'.\n\n';
     if(o){
       reply+=o.name+': typical deductions, from the ATO guide for your occupation. You can generally claim these if you meet the conditions:\n'+bullets(o.can)+
         '\n\nUsually not deductible, or only in limited cases:\n'+bullets(o.limited)+
         '\n\nTo claim a work-related deduction, the ATO\'s three golden rules are:\n1. You spent the money yourself and were not reimbursed.\n2. The expense directly relates to earning your income.\n3. You have a record to prove it, usually a receipt.\n\nFull ATO guide: '+o.url+
         '\n\nThis is general information only, not advice for your circumstances. We will confirm what applies to you when we prepare your return.\n\n';
     }
-    reply+='Please do not reply with your tax file number. We collect it securely once you become a client.\n\nInsight Tax\n0403 974 718 | info@insightax.com.au\nhttps://insightax.com.au';
+    if(booking)reply+='Before your appointment, please complete our appointment form so your details are recorded correctly: '+GFORM+'\nPlease bring receipts for deductions, rental and investment statements, and any foreign income records.\n\n';
+    reply+='Please do not send your tax file number by email. We collect it securely at your appointment.\n\nInsight Tax\n0403 974 718 | info@insightax.com.au\nhttps://insightax.com.au';
     var data={name:name,email:email,phone:phone||'Not given',service:select.value};
-    if(isIndiv){data.occupation=occName;data.rental_property=radio('rental');data.shares_or_investments=radio('investments');data.date_of_birth=$('f-dob').value||'Not given'}
+    if(isIndiv){data.occupation=occName;data.rental_property=radio('rental');data.shares_or_investments=radio('investments');data.date_of_birth=$('f-dob').value?niceDate($('f-dob').value):'Not given'}
+    if(booking){data.meeting_type=meet;data.requested_time=asking?when:'Choosing a time in Microsoft Bookings'}
     data.message=$('f-msg').value.trim()||'(none)';
-    data.next_step=isIndiv?'Send a fee estimate':'Reply with next steps';
-    data._subject=(isIndiv?'Fee estimate request: '+occName:'Enquiry: '+select.value)+' ('+name+')';
+    data.next_step=asking?'Confirm the time with the client, then send a fee estimate':booking?'Check Outlook for the booking, then send a fee estimate':isIndiv?'Send a fee estimate':'Reply with next steps';
+    if(asking){
+      var summary='Client: '+name+'\nPhone: '+(phone||'not given')+'\nEmail: '+email+'\nService: '+select.value+(isIndiv?'\nOccupation: '+occName+'\nRental property: '+data.rental_property+'\nShares or investments: '+data.shares_or_investments:'')+'\nNotes: '+data.message;
+      data.add_to_outlook=outlookLink('Insight Tax: '+name+' ('+meet+')',dateIn.value,timeSel.value,meet==='In person, Brisbane'?'Insight Tax, Brisbane':meet,summary);
+    }
+    data._subject=(asking?'Appointment request: '+when:booking?'New booking: details':isIndiv?'Fee estimate request: '+occName:'Enquiry: '+select.value)+' ('+name+')';
     data._template='table';
     data._autoresponse=reply;
-    var plain=Object.keys(data).filter(function(k){return k.charAt(0)!=='_'}).map(function(k){return k.replace(/_/g,' ')+': '+data[k]}).join('\n');
+    var plain=Object.keys(data).filter(function(k){return k.charAt(0)!=='_'&&k!=='add_to_outlook'}).map(function(k){return k.replace(/_/g,' ')+': '+data[k]}).join('\n');
     btn.disabled=true;btn.setAttribute('aria-busy','true');
     fetch(SITE_CONFIG.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||String(j.success)==='false')throw new Error(j.message||'Send failed');return j})})
       .then(function(){
-        okBox.textContent='Thanks, '+first+'. Your request is with Robert'+(o?', and a copy of the typical deductions is on its way to '+email:'')+'. Prefer to talk? Call 0403 974 718.';
+        var copy=o?' A copy of the typical deductions is on its way to '+email+'.':' A confirmation is on its way to '+email+'.';
+        okBox.textContent=asking?'Thanks, '+first+'. Your appointment request for '+when+' is with Robert, who will confirm the time.'+copy:
+          booking?'Thanks, '+first+'. Now choose your time below.'+copy:
+          'Thanks, '+first+'. Your request is with Robert.'+copy+' Prefer to talk? Call 0403 974 718.';
         okBox.style.display='block';
         form.reset();syncService();renderPanel();
+        if(booking&&LIVE){$('bookingsStep').hidden=false;$('bookingsTitle').focus();$('bookingsStep').scrollIntoView({behavior:'smooth',block:'start'})}
       })
       .catch(function(){
         var href='mailto:info@insightax.com.au?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(plain);
         errBox.innerHTML='Sorry, your request did not send. <a href="'+esc(href)+'">Email it to us instead</a> or call 0403 974 718.';
         errBox.style.display='block';
+        if(booking&&LIVE)$('bookingsStep').hidden=false;
       })
       .then(function(){btn.disabled=false;btn.removeAttribute('aria-busy')});
   });
 
-  // Booking: switch the Book tab to Microsoft Bookings once a link is configured.
-  if(SITE_CONFIG.bookingsUrl){
-    $('bookingsFrame').src=SITE_CONFIG.bookingsUrl;
-    $('bookingsLink').href=SITE_CONFIG.bookingsUrl;
-    $('bookingsWrap').hidden=false;
-    $('gformWrap').hidden=true;
-  }
+  // Live booking: Microsoft Bookings writes straight into the practice's Outlook calendar.
+  if(LIVE){$('bookingsFrame').src=SITE_CONFIG.bookingsUrl;$('bookingsLink').href=SITE_CONFIG.bookingsUrl}
 
-  var tabs={book:document.getElementById('tab-book'),quote:document.getElementById('tab-quote')};
-  var panes={book:document.getElementById('pane-book'),quote:form};
+  // Tabs switch the one webform between booking and quote modes.
+  var tabs={book:$('tab-book'),quote:$('tab-quote')};
   function showTab(k){
-    Object.keys(tabs).forEach(function(t){
-      var on=t===k;
-      tabs[t].setAttribute('aria-selected',on);tabs[t].tabIndex=on?0:-1;panes[t].hidden=!on;
-    });
+    form.dataset.mode=k;
+    Object.keys(tabs).forEach(function(t){var on=t===k;tabs[t].setAttribute('aria-selected',on);tabs[t].tabIndex=on?0:-1});
+    form.setAttribute('aria-labelledby','tab-'+k);
+    appt.hidden=k!=='book';
+    $('bookingsStep').hidden=true;
+    $('formIntro').textContent=k==='book'&&LIVE?TEXT.book.introLive:TEXT[k].intro;
+    $('submitLabel').textContent=k==='book'&&LIVE?TEXT.book.btnLive:TEXT[k].btn;
+    okBox.style.display='none';errBox.style.display='none';
   }
+  showTab('book');
   tabs.book.addEventListener('click',function(){showTab('book')});
   tabs.quote.addEventListener('click',function(){showTab('quote')});
   [tabs.book,tabs.quote].forEach(function(t){t.addEventListener('keydown',function(e){
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var k=t===tabs.book?'quote':'book';showTab(k);tabs[k].focus()}
   })});
-  document.querySelectorAll('a[href="#contact"][data-service], #pickerGo').forEach(function(a){
-    a.addEventListener('click',function(){showTab('quote')});
+  document.querySelectorAll('a[href="#contact"][data-service], a[href="#contact"][data-tab], #pickerGo').forEach(function(a){
+    a.addEventListener('click',function(){showTab(a.dataset.tab||'quote')});
   });
   document.getElementById('yr').textContent=new Date().getFullYear();
 

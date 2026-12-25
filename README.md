@@ -27,8 +27,10 @@ Target launch: Friday 22 January 2027, before the current provider winds up. Ite
 Private project files (quote, agreement, correspondence) live in `_client/`, which is git-ignored because this repository is public.
 
 ## Built for launch
-- **Quote form with deduction lookup.** "Get a quote" asks for the visitor's main occupation (40 ATO guides, plus "other"), rental property and investments (yes/no), and an optional date of birth. Picking an occupation shows the ATO's typical deductions on screen, with the 3 golden rules and a link to the full guide. On sending, the practice gets the enquiry by email, subject "Fee estimate request: <occupation> (<name>)", and the visitor gets an automatic email with the same deduction list. There is no tax file number field, and a note asks visitors not to send one. If sending fails, the visitor is offered a pre-filled email instead.
-- **Booking ready for Microsoft Bookings.** Set `SITE_CONFIG.bookingsUrl` and the Book tab shows the Bookings calendar, which writes straight into Outlook, with a link to the Google appointment form for intake. Until then the Book tab shows the Google Form as before.
+- **Book-an-appointment webform with deduction lookup.** One form serves both tabs. It asks for the visitor's main occupation (40 ATO guides, plus "other"), rental property and investments (yes/no), and an optional date of birth. Picking an occupation shows the ATO's typical deductions on screen, with the 3 golden rules and a link to the full guide. The visitor gets an automatic email with the same list, and the practice gets everything needed for a fee estimate. There is no tax file number field; visitors are told it is collected at the appointment. If sending fails, the visitor is offered a pre-filled email instead.
+  - **Book an appointment tab:** also asks how to meet (in person, video, phone) and a preferred date and time. The practice's email, subject "Appointment request: <day, date> at <time> (<name>)", includes an "add to Outlook" link that opens a ready-filled calendar event, one click to put it in the Outlook calendar. The visitor's reply also links the Google appointment form and lists what to bring.
+  - **Get a quote tab:** the same form without the appointment section, subject "Fee estimate request: <occupation> (<name>)" or "Enquiry: <service> (<name>)".
+- **Self-service booking with Microsoft Bookings.** Set `SITE_CONFIG.bookingsUrl` and the Book tab changes: the date and time fields disappear, and after sending the details the visitor picks a live slot in the Bookings calendar shown underneath. Bookings writes straight into the practice's Outlook calendar and sends its own confirmation. If the practice uses a personal Outlook.com account rather than Microsoft 365, set `SITE_CONFIG.outlookHost` to `outlook.live.com` for the add-to-Outlook links.
 - **Privacy statement page**, linked from the footer and the quote form.
 
 ## Switch on before going live
@@ -42,7 +44,7 @@ Private project files (quote, agreement, correspondence) live in `_client/`, whi
 3. Pricing follows the owner's policy: Individuals fixed fee after key tax information is reviewed; Businesses and Trusts negotiated to scope; SMSFs fixed fee to start, with any complexity noted in the quote. Add dollar figures only if the practice wants them published.
 4. Headshot: replace the illustrated avatar in the About section with a photo of Robert.
 5. Badges: the TPB, CPA Australia and Xero Certified Advisor badges are in place; keep them current with each body's logo rules.
-6. The practice's Google appointment form is linked from the steps, FAQ and footer, and stays embedded in the Book tab until Microsoft Bookings is connected. It must stay set to accept responses without sign-in for the embed to work.
+6. The practice's Google appointment form (intake details before the meeting) is linked from the steps, FAQ, footer, contact panel and the booking confirmation email. It must stay set to accept responses without sign-in.
 7. Software section: confirm the three claims about the in-house tax preparation software are accurate.
 8. Expat section: confirm the practice is comfortable advertising foreign income and residency work.
 
